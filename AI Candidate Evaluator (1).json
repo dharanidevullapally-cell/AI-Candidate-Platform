@@ -1,0 +1,227 @@
+{
+  "name": "AI Candidate Evaluator",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "10cf4257-aac6-453a-bc95-2781730db11e",
+              "name": "github_username",
+              "value": "torvalds",
+              "type": "string"
+            },
+            {
+              "id": "6b823247-e727-4ac0-8d87-be8a99b11294",
+              "name": "resume_text",
+              "value": "Computer Science student skilled in Python, Java, Machine Learning, React, SQL and FastAPI. Built AI projects and web applications.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        0
+      ],
+      "id": "52aa917d-a2ee-4912-868c-745419f4bc2d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/users/{{$json.github_username}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        560,
+        0
+      ],
+      "id": "577c1ae5-ad9b-4c19-b77e-ad3979435459",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.repos_url}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        768,
+        0
+      ],
+      "id": "fbb6c41f-f6fc-49b2-b9bd-f2191d442fd1",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const repos = $input.all();\n\nlet totalStars = 0;\nlet languages = new Set();\n\nfor (const repo of repos) {\n  totalStars += repo.json.stargazers_count || 0;\n\n  if (repo.json.language) {\n    languages.add(repo.json.language);\n  }\n}\n\nreturn [\n  {\n    json: {\n      totalRepos: repos.length,\n      totalStars,\n      languages: [...languages]\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        0
+      ],
+      "id": "8c59ad86-c1ef-43ae-919d-fbf0c5f42ab9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=\nYou are a Senior Technical Recruiter.\n\nAnalyze the candidate using both the resume and GitHub profile.\n\nReturn your response EXACTLY in this format:\n\nOverall Portfolio Score: X/100\nATS Resume Score: X/100\nGitHub Profile Score: X/100\nInterview Readiness Score: X/100\n\n# Candidate Summary\n\n# Resume Evaluation\n\n# GitHub Evaluation\n\n# Technical Strengths\n\n# Technical Weaknesses\n\n# Missing Skills\n\n# Recommended Projects\n\n# Learning Roadmap\n\n# Hiring Recommendation\n\nResume:\n{{$node[\"Edit Fields\"].json[\"resume_text\"]}}\n\nGitHub Statistics:\n\nTotal Repositories: {{$json.totalRepos}}\n\nTotal Stars: {{$json.totalStars}}\n\nLanguages:\n{{$json.languages}}\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "320a8343-b3ed-40d5-9505-09582afda867",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "QpnCqvvSwtpU0yvv",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "candidate-evaluator",
+        "responseMode": "lastNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "31c5b809-e5b0-43c5-a973-1b6d052adff8",
+      "name": "Webhook",
+      "webhookId": "59fa4059-009d-4bc4-a963-37caeb2f41ca"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        0
+      ],
+      "id": "11b022b7-9ab4-410b-8d39-d1589817e1f3",
+      "name": "Extract from File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "21eac9ce-e56e-4d41-90ee-a1ca53985a50",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7e94c518db8da60a7b97af7ebd00e62b4de993b62f2edf9b50455935658b73b9"
+  },
+  "nodeGroups": [],
+  "id": "3RohN34QeX86WQyU",
+  "tags": []
+}

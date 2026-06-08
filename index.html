@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Candidate Evaluator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>🤖 AI Candidate Evaluator</h1>
+
+        <p>
+            Upload your resume and enter your GitHub username
+            to receive an AI-powered evaluation.
+        </p>
+
+        <form id="uploadForm">
+
+            <label for="resume">Upload Resume PDF</label>
+            <input
+                type="file"
+                id="resume"
+                accept=".pdf"
+                required
+            >
+
+            <label for="github">GitHub Username</label>
+            <input
+                type="text"
+                id="github"
+                placeholder="Enter GitHub Username"
+                required
+            >
+
+            <button type="submit">
+                Analyze Candidate
+            </button>
+
+        </form>
+
+        <div id="result"></div>
+
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
